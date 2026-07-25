@@ -5,6 +5,7 @@ import TaskItem from "./TaskItem";
 import SearchBar from "./SearchBar";
 import EmptyState from "./EmptyState";
 import { taskContext } from "../context/TaskContext";
+import { Link } from "react-router";
 
 interface ShowAllTasksProps {
   searchedTasks: Task[];
@@ -15,7 +16,7 @@ interface ShowAllTasksProps {
   searchTasks: (value: string) => void;
   setEditingTask: (task: Task | null) => void;
   setIsAddTaskModalOpen: (value: boolean) => void;
-  setShowAllTasks: (value: boolean) => void;
+  setShowAllTasks?: (value: boolean) => void;
   onOpenAuthModal?: () => void;
 }
 
@@ -28,7 +29,6 @@ function ShowAllTasks({
   searchTasks,
   setEditingTask,
   setIsAddTaskModalOpen,
-  setShowAllTasks,
   onOpenAuthModal,
 }: ShowAllTasksProps) {
   const { tasks, deleteTask, completeTask } = useContext(taskContext);
@@ -40,15 +40,12 @@ function ShowAllTasks({
         <h2 className="text-2xl font-semibold tracking-wide text-gray-800 dark:text-gray-200">
           All Tasks
         </h2>
-        <button
-          className="bg-none text-gray-600 dark:text-gray-400 py-2 px-4 rounded-xl hover:text-blue-500 dark:hover:text-blue-300 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300"
-          onClick={(e) => {
-            e.preventDefault();
-            setShowAllTasks(false);
-          }}
+        <Link
+          to="/"
+          className="bg-none text-gray-600 dark:text-gray-400 py-2 px-4 rounded-xl hover:text-blue-500 dark:hover:text-blue-300 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300 text-sm font-medium"
         >
           Go Back
-        </button>
+        </Link>
       </div>
       <div className="w-full flex flex-col items-center justify-center gap-4 min-h-auto mb-6">
         <div className="flex-1 flex flex-col gap-4 w-full">

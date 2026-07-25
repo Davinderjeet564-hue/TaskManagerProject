@@ -4,9 +4,10 @@ import TaskItem from "./TaskItem";
 import { useContext, useMemo } from "react";
 import EmptyState from "./EmptyState";
 import { taskContext } from "../context/TaskContext";
+import { Link } from "react-router";
 
 interface ShowRecentTasksProps {
-  setShowAllTasks: (value: boolean | ((prev: boolean) => boolean)) => void;
+  setShowAllTasks?: (value: boolean | ((prev: boolean) => boolean)) => void;
   searchValue: string;
   isSearching: boolean;
   setEditingTask: (task: Task | null) => void;
@@ -16,7 +17,6 @@ interface ShowRecentTasksProps {
 }
 
 function ShowRecentTasks({
-  setShowAllTasks,
   isSearching,
   searchedTasks,
   setIsModalOpen,
@@ -68,14 +68,12 @@ function ShowRecentTasks({
             <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200">
               Recent Tasks
             </h2>
-            <button
-              className="bg-none text-gray-600 dark:text-gray-400 py-2 px-4 hover:text-blue-500 dark:hover:text-blue-300 cursor-pointer rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300"
-              onClick={() => {
-                setShowAllTasks((prev) => !prev);
-              }}
+            <Link
+              to="/allTasks"
+              className="bg-none text-gray-600 dark:text-gray-400 py-2 px-4 hover:text-blue-500 dark:hover:text-blue-300 cursor-pointer rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300 text-sm font-medium"
             >
               See all
-            </button>
+            </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-stretch">
             {orderedTasks && orderedTasks.length > 0 ? (

@@ -19,6 +19,7 @@ function ModalForm({
   const requireAuth = useRequireAuth();
   const [title, setTitle] = useState(() => (editingTask ? editingTask.title : ""));
   const [description, setDescription] = useState(() => (editingTask ? editingTask.description : ""));
+  const [completed, setCompleted] = useState(() => (editingTask ? editingTask.completed : false));
   const titleRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
@@ -61,17 +62,21 @@ function ModalForm({
     e?.preventDefault();
 
     requireAuth(() => {
-      if (editingTask) {
-        if (!title.trim() || !description.trim()) return;
+      if (!title.trim()) {
+        if (titleRef.current) {
+          titleRef.current.focus();
+          titleRef.current.placeholder = "Please enter a title";
+        }
+        return;
+      }
 
-        editTask(taskId, title, description, new Date().toISOString());
+      if (editingTask) {
+        editTask(taskId, title.trim(), description.trim(), new Date().toISOString());
         handleCloseModal();
         return;
       }
 
-      if (!title.trim() || !description.trim()) return;
-
-      addTask(title, description, new Date().toISOString());
+      addTask(title.trim(), description.trim(), new Date().toISOString());
       handleCloseModal();
     });
   };
@@ -98,7 +103,7 @@ function ModalForm({
           value={title}
           onChange={handleTitleChange}
           onKeyDown={handleTitleKeyDown}
-          className={`w-full border border-gray-300 rounded-xl px-3 py-3 sm:px-4 sm:py-4 text-sm sm:text-base focus:border-indigo-300 focus:ring-2 focus:ring-indigo-300 focus:outline-none dark:bg-gray-700 dark:text-gray-100 dark:focus:border-indigo-300 dark:focus:ring-2 dark:focus:outline-none transition-colors duration-300 ${editingTask && editingTask.completed ? "opacity-70 text-gray-700 dark:text-gray-200" : "text-gray-800 dark:text-gray-200"}`}
+          className={`w-full border border-gray-300 rounded-xl px-3 py-3 sm:px-4 sm:py-4 text-sm sm:text-base focus:border-indigo-300 focus:ring-2 focus:ring-indigo-300 focus:outline-none dark:bg-gray-700 dark:text-gray-100 dark:focus:border-indigo-300 dark:focus:ring-2 dark:focus:outline-none transition-colors duration-300 ${completed ? "opacity-70 text-gray-700 dark:text-gray-200" : "text-gray-800 dark:text-gray-200"}`}
         />
         <label
           htmlFor="description"
@@ -110,7 +115,7 @@ function ModalForm({
           className={`w-full h-28 sm:h-32 p-3 sm:p-4 border rounded-xl transition-colors duration-200 text-sm sm:text-base
               resize-none overflow-y-auto
               /* Light Mode Colors */
-              bg-white border-gray-300 text-gray-900 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-300 focus:outline-none ${editingTask && editingTask.completed ? "opacity-70 text-gray-700 dark:text-gray-200" : "text-gray-800 dark:text-gray-200"}
+              bg-white border-gray-300 text-gray-900 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-300 focus:outline-none ${completed ? "opacity-70 text-gray-700 dark:text-gray-200" : "text-gray-800 dark:text-gray-200"}
               /* Dark Mode Colors */
               dark:bg-gray-700 dark:border-gray-700 dark:text-gray-100 dark:focus:border-indigo-300 dark:focus:ring-2 dark:focus:ring-indigo-300 dark:focus:outline-none
 
@@ -147,7 +152,7 @@ function ModalForm({
           <div className="flex items-center justify-start gap-2 sm:gap-3 mt-1 sm:mt-2">
             <label
               htmlFor="Completed"
-              className={`text-sm font-semibold opacity-70 uppercase tracking-wide text-gray-700 dark:text-gray-200 ${editingTask.completed ? "opacity-100" : ""}`}
+              className={`text-sm font-semibold opacity-70 uppercase tracking-wide text-gray-700 dark:text-gray-200 ${completed ? "opacity-100" : ""}`}
             >
               Completed
             </label>
@@ -156,8 +161,15 @@ function ModalForm({
               <input
                 type="checkbox"
                 id="Completed"
-                checked={editingTask.completed}
-                onChange={() => requireAuth(() => completeTask(editingTask.id))}
+                checked={completed}
+                onChange={() => {
+                  requireAuth(() => {
+                    setCompleted((prev) => !prev);
+                    if (editingTask) {
+                      completeTask(editingTask.id);
+                    }
+                  });
+                }}
                 className="peer sr-only"
               />
               <div className="h-6 w-11 rounded-full bg-gray-300 transition-colors peer-checked:bg-green-500 dark:bg-gray-600" />

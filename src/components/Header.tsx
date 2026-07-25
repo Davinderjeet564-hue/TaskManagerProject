@@ -1,6 +1,7 @@
 import ThemeToggleButton from './ThemeToggleButton';
 import { useAuth } from '../context/AuthContext';
 import { FiLogOut, FiUser } from 'react-icons/fi';
+import { Link } from 'react-router';
 
 interface HeaderProps {
   onClick?: () => void;
@@ -15,14 +16,13 @@ function Header({ onClick, onOpenAuthModal }: HeaderProps) {
 
   return (
     <header className="flex flex-row justify-between items-center bg-gray-300 w-full p-5 dark:bg-gray-800 transition-colors duration-300 gap-4">
-      <h2
-        className={`text-2xl font-bold text-gray-900 dark:text-gray-100 ${
-          onClick ? 'cursor-pointer select-none' : ''
-        }`}
+      <Link
+        to="/"
+        className="text-2xl font-bold text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors select-none"
         onClick={onClick}
       >
         Task Manager
-      </h2>
+      </Link>
 
       <div className="flex items-center gap-3">
         <ThemeToggleButton />

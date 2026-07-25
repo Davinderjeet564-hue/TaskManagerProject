@@ -77,7 +77,7 @@ function TaskItem({
         <h2 className="text-xl font-bold dark:text-gray-200 mb-2 first-letter:capitalize truncate sm:whitespace-normal line-clamp-1">
           {task.title}
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400 indent-4 line-clamp-3 break-words">
+        <p className="text-sm text-gray-600 dark:text-gray-400 indent-4 line-clamp-3 wrap-break-word">
           {task.description}
         </p>
       </div>
