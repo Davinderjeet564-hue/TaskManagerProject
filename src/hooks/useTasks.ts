@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import loadStoredTasks from "../loadTasks";
 
 export interface Task {
@@ -10,27 +10,47 @@ export interface Task {
 }
 
 export function useTasks(userId?: string) {
-  const [prevUserId, setPrevUserId] = useState(userId);
-  const [tasks, setTasks] = useState<Task[]>(() => loadStoredTasks(userId));
+  const [tasksByUser, setTasksByUser] = useState<Record<string, Task[]>>({});
 
-  // Sync tasks when user changes (login/logout)
-  if (userId !== prevUserId) {
-    setPrevUserId(userId);
-    setTasks(loadStoredTasks(userId));
-  }
-
-  // Persist tasks ONLY for authenticated users
-  useEffect(() => {
-    if (userId) {
-      localStorage.setItem(`tasks_${userId}`, JSON.stringify(tasks));
+  const tasks = useMemo(() => {
+    if (!userId) {
+      return [];
     }
-  }, [tasks, userId]);
+
+    return tasksByUser[userId] ?? loadStoredTasks(userId);
+  }, [tasksByUser, userId]);
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+
+    const currentTasks = tasksByUser[userId] ?? loadStoredTasks(userId);
+    localStorage.setItem(`tasks_${userId}`, JSON.stringify(currentTasks));
+  }, [tasks, tasksByUser, userId]);
+
+  const updateTasksForCurrentUser = (updater: (prevTasks: Task[]) => Task[]) => {
+    if (!userId) {
+      return;
+    }
+
+    setTasksByUser((prevTasksByUser) => {
+      const previousTasks = prevTasksByUser[userId] ?? loadStoredTasks(userId);
+      const nextTasks = updater(previousTasks);
+
+      return {
+        ...prevTasksByUser,
+        [userId]: nextTasks,
+      };
+    });
+  };
 
   const addTask = (title: string, description: string, date: string) => {
     if (!userId) {
       console.warn("addTask rejected: User must be signed in to add tasks.");
       return;
     }
+
     const newTask: Task = {
       id: crypto.randomUUID(),
       title,
@@ -38,7 +58,8 @@ export function useTasks(userId?: string) {
       date,
       completed: false,
     };
-    setTasks((prevTasks) => [...prevTasks, newTask]);
+
+    updateTasksForCurrentUser((prevTasks) => [...prevTasks, newTask]);
   };
 
   const editTask = (
@@ -51,7 +72,8 @@ export function useTasks(userId?: string) {
       console.warn("editTask rejected: User must be signed in to edit tasks.");
       return;
     }
-    setTasks((prevTasks) =>
+
+    updateTasksForCurrentUser((prevTasks) =>
       prevTasks.map((task) =>
         task.id === id
           ? {
@@ -70,7 +92,8 @@ export function useTasks(userId?: string) {
       console.warn("deleteTask rejected: User must be signed in to delete tasks.");
       return;
     }
-    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
+
+    updateTasksForCurrentUser((prevTasks) => prevTasks.filter((task) => task.id !== id));
   };
 
   const completeTask = (id: string) => {
@@ -78,7 +101,8 @@ export function useTasks(userId?: string) {
       console.warn("completeTask rejected: User must be signed in to complete tasks.");
       return;
     }
-    setTasks((prevTasks) =>
+
+    updateTasksForCurrentUser((prevTasks) =>
       prevTasks.map((task) =>
         task.id === id ? { ...task, completed: !task.completed } : task,
       ),
@@ -87,7 +111,6 @@ export function useTasks(userId?: string) {
 
   return {
     tasks,
-    setTasks,
     addTask,
     editTask,
     deleteTask,

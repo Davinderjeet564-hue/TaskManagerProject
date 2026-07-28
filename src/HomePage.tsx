@@ -1,4 +1,4 @@
-import React, { useContext, useRef } from 'react'
+import { useContext, useRef } from 'react'
 import { useAuth } from './context/AuthContext';
 import useRequireAuth from './hooks/useRequireAuth';
 import { type Task } from './hooks/useTasks';
@@ -14,7 +14,7 @@ import ModalForm from './components/ModalForm';
 
 
 function HomePage() {
-  const { user, isAuthModalOpen, setIsAuthModalOpen } = useAuth();
+  const { user, setIsAuthModalOpen } = useAuth();
   const requireAuth = useRequireAuth();
   const { tasks } = useContext(taskContext);
 

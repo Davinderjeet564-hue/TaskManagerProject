@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import { useState } from 'react'
 import Footer from './components/Footer'
 import PageShell from './components/PageShell'
 import Header from './components/Header'
@@ -6,7 +6,6 @@ import ShowAllTasks from './components/ShowAllTasks'
 import ModalForm from './components/ModalForm'
 import { useAuth } from './context/AuthContext'
 import { type Task } from './hooks/useTasks'
-import { taskContext } from './context/TaskContext'
 
 
 interface AllTasksProps {
@@ -16,13 +15,10 @@ interface AllTasksProps {
   setIsSearching: (value: boolean) => void;
   setSearchValue: (value: string) => void;
   searchTasks: (value: string) => void;
-  setIsAddTaskModalOpen: (value: boolean) => void;
-  onOpenAuthModal?: () => void;
 }
 
-function AllTasks({searchedTasks, searchValue, isSearching, setIsSearching, setSearchValue, searchTasks, setIsAddTaskModalOpen, onOpenAuthModal}: AllTasksProps) {
-    const {user, isAuthModalOpen, setIsAuthModalOpen} = useAuth()
-    const {tasks} = useContext(taskContext)
+function AllTasks({searchedTasks, searchValue, isSearching, setIsSearching, setSearchValue, searchTasks}: AllTasksProps) {
+    const {user, setIsAuthModalOpen} = useAuth()
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const [editingTask, setEditingTask] = useState<Task | null>(null);
     const handleCloseModal = () => {
