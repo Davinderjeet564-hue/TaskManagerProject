@@ -20,7 +20,7 @@ function SearchBar({ inputRef, searchValue, setSearchValue, setIsSearching, sear
         }}
       />
       <input
-        type="text"
+        type="text" 
         ref={inputRef}
         className="w-full border border-gray-300 rounded-md p-4 pl-12 pr-4 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-300 focus:outline-hidden dark:bg-gray-700 dark:text-gray-100 dark:focus:border-indigo-300 dark:focus:ring-2 dark:focus:outline-hidden transition-colors duration-300"
         placeholder="Search Task"

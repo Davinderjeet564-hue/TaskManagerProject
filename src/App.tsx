@@ -7,7 +7,7 @@ import { taskContext } from "./context/TaskContext";
 import useRequireAuth from "./hooks/useRequireAuth";
 import { Routes, Route, Navigate } from "react-router";
 import HomePage from "./HomePage";
-import AllTasks from "./AllTasks";
+import AllTasks from "./AllTasksPage";
 
 export type { Task };
 
